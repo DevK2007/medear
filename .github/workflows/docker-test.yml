@@ -1,0 +1,43 @@
+name: Keyless Docker smoke test
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  docker-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify no local secrets or database
+        run: |
+          test ! -f .env
+          test ! -d data
+      - name: Build and start without API keys
+        run: docker compose up --build -d
+      - name: Verify main screen and keyless patient API
+        run: |
+          for i in $(seq 1 45); do
+            if curl -fsS http://localhost:3000/ -o /tmp/medear.html; then break; fi
+            sleep 2
+          done
+          python - <<'PY'
+          import json, urllib.request
+          base = 'http://localhost:3000'
+          with urllib.request.urlopen(base + '/', timeout=10) as r:
+              assert r.status == 200 and 'medear' in r.read().decode().lower()
+          with urllib.request.urlopen(base + '/api/config', timeout=10) as r:
+              assert json.load(r)['ai'] is False, 'Expected keyless mode'
+          with urllib.request.urlopen(base + '/api/patients', timeout=10) as r:
+              patients = json.load(r)
+              assert len(patients) >= 1, 'No synthetic patients'
+          print('PASS: Medear main screen and synthetic patient API start without keys.')
+          PY
+      - name: Container logs
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Stop containers
+        if: always()
+        run: docker compose down -v
