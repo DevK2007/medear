@@ -1,0 +1,19 @@
+services:
+  medear:
+    build: .
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      WHATSAPP_LIVE: ${WHATSAPP_LIVE:-}
+      WHATSAPP_TOKEN: ${WHATSAPP_TOKEN:-}
+      WHATSAPP_PHONE_NUMBER_ID: ${WHATSAPP_PHONE_NUMBER_ID:-}
+      WHATSAPP_GRAPH_VERSION: ${WHATSAPP_GRAPH_VERSION:-}
+      WHATSAPP_TEST_RECIPIENT: ${WHATSAPP_TEST_RECIPIENT:-}
+      MEDEAR_PUBLIC_URL: ${MEDEAR_PUBLIC_URL:-}
+      MEDEAR_OPERATOR_PASSWORD: ${MEDEAR_OPERATOR_PASSWORD:-}
+      MEDEAR_PDF_FONT: ${MEDEAR_PDF_FONT:-}
+    volumes:
+      - medear-data:/app/data
+volumes:
+  medear-data:

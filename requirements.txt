@@ -1,0 +1,4 @@
+sarvamai>=0.1.50
+
+reportlab[shaping]>=4.4.9,<5
+requests>=2.32,<3
